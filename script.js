@@ -1,4 +1,4 @@
-// ======== RÉFÉRENCES DOM ========
+// ======== DOM REFERENCES ========
 const boutonInitial = document.getElementById("btn-initial");
 const revenuInitial = document.getElementById("initial-revenu");
 
@@ -13,35 +13,35 @@ const soldeRestant = document.getElementById("solde-restant");
 
 const tableDepense = document.getElementById("valeur-depense");
 
-const montant = parseFloat(montantDepense.value);
 let revenu = 0;
-let graphique; // pour Chart.js
+let graphique; // for Chart.js
 
-// ======== AJOUTER UNE DÉPENSE ========
+// ======== ADD AN EXPENSE ========
 function ajouterDepense() {
   const nom = nomDepense.value.trim();
+  const montant = parseFloat(montantDepense.value); // Moved inside to capture value on click
   const categorie = selectCategorie.value;
 
   if (!nom || isNaN(montant) || montant <= 0 || !categorie) {
-    alert("Merci de remplir correctement tous les champs !");
+    alert("Please fill in all fields correctly!");
     return;
   }
 
   const nouvelleLigne = document.createElement("tr");
   nouvelleLigne.innerHTML = `
     <td>${nom}</td>
-    <td>${montant.toFixed(2)} €</td>
-    <td>${categorie}</td>
+    <td>$${montant.toFixed(2)}</td>
+    <td>${categorie.charAt(0).toUpperCase() + categorie.slice(1)}</td>
     <td><button class="btn-supprimer">❌</button></td>
   `;
-  tableDepense.appendChild(nouvelleLigne);
+  tableDepense.querySelector("tbody").appendChild(nouvelleLigne);
 
-  // Ajouter dans localStorage
+  // Add to localStorage
   const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
   depenses.push({ nom, montant, categorie });
   localStorage.setItem("depenses", JSON.stringify(depenses));
 
-  // Gestion suppression
+  // Handle deletion
   nouvelleLigne.querySelector(".btn-supprimer").addEventListener("click", () => {
     nouvelleLigne.remove();
     supprimerDansLocalStorage(nom, montant, categorie);
@@ -49,7 +49,7 @@ function ajouterDepense() {
     afficherGraphique();
   });
 
-  // Réinitialisation champs
+  // Reset fields
   nomDepense.value = "";
   montantDepense.value = "";
   selectCategorie.selectedIndex = 0;
@@ -58,39 +58,51 @@ function ajouterDepense() {
   afficherGraphique();
 }
 
-boutonAjout.addEventListener("click", ajouterDepense);
+boutonAjout.addEventListener("click", (e) => {
+    e.preventDefault(); // Prevents form submission refresh
+    ajouterDepense();
+});
 
-// ======== ENTRÉE DU REVENU INITIAL ========
-boutonInitial.addEventListener("click", () => {
+// ======== INITIAL INCOME ENTRY ========
+boutonInitial.addEventListener("click", (e) => {
+  e.preventDefault();
   const valeur = parseFloat(revenuInitial.value);
   if (isNaN(valeur) || valeur <= 0) {
-    alert("Veuillez entrer un revenu initial valide.");
+    alert("Please enter a valid initial income.");
     return;
   }
   revenu = valeur;
+  localStorage.setItem("revenu", revenu); // Save income to local storage
   mettreAJourResume();
 });
 
-// ======== MISE À JOUR TOTAL & SOLDE ========
+// ======== UPDATE TOTAL & BALANCE ========
 function mettreAJourResume() {
   let total = 0;
-  const lignes = tableDepense.querySelectorAll("tr");
+  const lignes = tableDepense.querySelectorAll("tbody tr");
 
   lignes.forEach(ligne => {
-    const montantText = ligne.querySelector("td:nth-child(2)").textContent.replace("€", "").trim();
+    const montantText = ligne.querySelector("td:nth-child(2)").textContent.replace("$", "").trim();
     const montant = parseFloat(montantText);
     if (!isNaN(montant)) {
       total += montant;
     }
   });
 
-  totalDepense.textContent = `${total.toFixed(2)} €`;
+  totalDepense.textContent = `$${total.toFixed(2)}`;
 
   const solde = revenu - total;
-  soldeRestant.textContent = isNaN(solde) ? "—" : `${solde.toFixed(2)} €`;
+  soldeRestant.textContent = isNaN(solde) ? "—" : `$${solde.toFixed(2)}`;
+  
+  // Visual feedback for negative balance
+  if (solde < 0) {
+      soldeRestant.style.color = "#e74c3c";
+  } else {
+      soldeRestant.style.color = "";
+  }
 }
 
-// ======== SUPPRESSION DANS LOCALSTORAGE ========
+// ======== DELETE FROM LOCALSTORAGE ========
 function supprimerDansLocalStorage(nom, montant, categorie) {
   let depenses = JSON.parse(localStorage.getItem("depenses")) || [];
   depenses = depenses.filter(
@@ -99,7 +111,7 @@ function supprimerDansLocalStorage(nom, montant, categorie) {
   localStorage.setItem("depenses", JSON.stringify(depenses));
 }
 
-// ======== GRAPHIQUE DES DÉPENSES ========
+// ======== EXPENSE CHART ========
 function afficherGraphique() {
   const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
 
@@ -111,12 +123,15 @@ function afficherGraphique() {
     depensesParCategorie[dep.categorie] += parseFloat(dep.montant);
   });
 
-  const categories = Object.keys(depensesParCategorie);
+  const categories = Object.keys(depensesParCategorie).map(c => c.charAt(0).toUpperCase() + c.slice(1));
   const montants = Object.values(depensesParCategorie);
 
   if (graphique) graphique.destroy();
 
-  const ctx = document.getElementById("graphiqueDepenses").getContext("2d");
+  const canvas = document.getElementById("graphiqueDepenses");
+  if (!canvas) return;
+
+  const ctx = canvas.getContext("2d");
   graphique = new Chart(ctx, {
     type: "pie",
     data: {
@@ -134,25 +149,27 @@ function afficherGraphique() {
         legend: { position: 'bottom' },
         title: {
           display: true,
-          text: 'Répartition des dépenses par catégorie'
+          text: 'Expense Distribution by Category'
         }
       }
     }
   });
 }
 
-// ======== CHARGEMENT INITIAL ========
+// ======== INITIAL LOAD ========
 window.addEventListener("DOMContentLoaded", () => {
   revenu = parseFloat(localStorage.getItem("revenu")) || 0;
-  revenuInitial.value = revenu;
+  revenuInitial.value = revenu > 0 ? revenu : "";
 
   const depenses = JSON.parse(localStorage.getItem("depenses")) || [];
+  const tbody = tableDepense.querySelector("tbody");
+  
   depenses.forEach(dep => {
     const ligne = document.createElement("tr");
     ligne.innerHTML = `
       <td>${dep.nom}</td>
-      <td>${parseFloat(dep.montant).toFixed(2)} €</td>
-      <td>${dep.categorie}</td>
+      <td>$${parseFloat(dep.montant).toFixed(2)}</td>
+      <td>${dep.categorie.charAt(0).toUpperCase() + dep.categorie.slice(1)}</td>
       <td><button class="btn-supprimer">❌</button></td>
     `;
     ligne.querySelector(".btn-supprimer").addEventListener("click", () => {
@@ -161,7 +178,7 @@ window.addEventListener("DOMContentLoaded", () => {
       mettreAJourResume();
       afficherGraphique();
     });
-    tableDepense.appendChild(ligne);
+    tbody.appendChild(ligne);
   });
 
   mettreAJourResume();
