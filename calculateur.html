@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculateur de Dépenses</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="container">
+    <!-- En-tête -->
+    <header>
+      <h1><i class="fas fa-calculator"></i> Mon Calculateur de Dépenses</h1>
+      <p>Gérez votre revenu, suivez vos dépenses et maîtrisez votre solde en temps réel</p>
+    </header>
+
+    <!-- Contenu principal -->
+    <main>
+      <!-- Section Revenu -->
+      <section class="card">
+        <div class="section-header">
+          <i class="fas fa-wallet"></i>
+          <h2>Saisir votre revenu</h2>
+        </div>
+        <form id="form-revenu">
+          <div class="input-group">
+            <label for="initial-revenu"><i class="fas fa-euro-sign"></i> Montant du revenu:</label>
+            <div class="input-container">
+              <input type="number" name="revenu" id="initial-revenu" placeholder="Entrez votre revenu..." required>
+              <button type="submit" id="btn-initial">Valider</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Section Ajout de dépenses -->
+      <section class="card">
+        <div class="section-header">
+          <i class="fas fa-plus-circle"></i>
+          <h2>Ajouter une dépense</h2>
+        </div>
+        <form id="form-depense">
+          <div class="input-group">
+            <label for="nom-depense"><i class="fas fa-tag"></i> Nom de la dépense:</label>
+            <input type="text" name="nom" id="nom-depense" placeholder="Entrez le nom de la dépense..." required>
+          </div>
+          
+          <div class="input-group">
+            <label for="montant"><i class="fas fa-money-bill-wave"></i> Montant de la dépense:</label>
+            <input type="number" name="montant" id="montant" placeholder="Saisissez le montant..." required>
+          </div>
+          
+          <div class="input-group">
+            <label for="catégorie"><i class="fas fa-list"></i> Catégorie de la dépense:</label>
+            <select id="catégorie" name="catégorie" required>
+              <option value="" disabled selected hidden>Choisir une catégorie</option>
+              <option value="alimentation">Alimentation</option>
+              <option value="transport">Transport</option>
+              <option value="loisirs">Loisirs</option>
+              <option value="études">Études</option>
+              <option value="autres">Autres</option>
+            </select>
+          </div>
+          
+          <button type="submit" id="ajout-btn" class="btn-primary">
+            <i class="fas fa-plus"></i> Ajouter la dépense
+          </button>
+        </form>
+      </section>
+
+      <!-- Section Tableau des dépenses -->
+      <section class="card">
+        <div class="section-header">
+          <i class="fas fa-table"></i>
+          <h2>Tableau des dépenses</h2>
+        </div>
+        <div class="table-container">
+          <table id="valeur-depense">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Montant</th>
+                <th>Catégorie</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <!-- Dépenses ajoutées ici dynamiquement -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Section Résumé et graphique -->
+      <section class="card">
+        <div class="section-header">
+          <i class="fas fa-chart-pie"></i>
+          <h2>Résumé financier</h2>
+        </div>
+        
+        <div class="summary-grid">
+          <div class="summary-card">
+            <h3>Revenu initial</h3>
+            <p class="summary-value" id="revenu-initial-display">0 €</p>
+          </div>
+          <div class="summary-card">
+            <h3>Total des dépenses</h3>
+            <p class="summary-value" id="total-depense">0 €</p>
+          </div>
+          <div class="summary-card highlight">
+            <h3>Solde restant</h3>
+            <p class="summary-value" id="solde-restant">0 €</p>
+          </div>
+        </div>
+        
+        <div class="chart-container">
+          <h3><i class="fas fa-chart-bar"></i> Répartition des dépenses</h3>
+          <canvas id="graphiqueDepenses" width="400" height="400"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pied de page -->
+    <footer>
+      <blockquote>
+        <i class="fas fa-quote-left"></i>
+        &laquo; Beware of little expenses. A small leak will sink a great ship. &raquo;
+        <br>
+        <em>(Méfie-toi des petites dépenses. Une petite fuite peut couler un grand navire.)</em>
+        <br>
+        <cite>— Benjamin Franklin</cite>
+      </blockquote>
+      <p>&copy; 2025 — Mon Calculateur de Dépenses</p>
+    </footer>
+  </div>
+</body>
+</html>
